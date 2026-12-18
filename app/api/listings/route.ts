@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/app/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]/options";
+import { invalidateFeedCache } from "@/app/lib/cache";
 
 /*  GET: FETCH LISTINGS (FEED)*/
 export async function GET() {
@@ -160,6 +161,8 @@ export async function POST(req: Request) {
       });
     });
 
+    // Invalidate feed cache so the new listing appears immediately
+    await invalidateFeedCache();
     return NextResponse.json(listing, { status: 201 });
   } catch (error) {
     console.error("Error creating listing:", error);

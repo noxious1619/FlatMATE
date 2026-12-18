@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Zap, Mail, Lock } from "lucide-react";
+import { ArrowLeft, Zap, Mail, Lock, UserRound } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -81,6 +81,35 @@ function LoginForm() {
         {loading ? "LOGGING IN..." : "LOGIN"}
       </button>
     </form>
+  );
+}
+
+function GuestButton() {
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  const handleGuestLogin = async () => {
+    setLoading(true);
+    const result = await signIn("credentials", {
+      redirect: false,
+      email: "guest@flatmate.app",
+      password: "guest1234",
+    });
+    if (result?.ok) {
+      router.push("/feed");
+    }
+    setLoading(false);
+  };
+
+  return (
+    <button
+      onClick={handleGuestLogin}
+      disabled={loading}
+      className="w-full flex items-center justify-center gap-3 bg-brand-yellow border-2 border-black py-3 px-4 font-mono font-bold text-sm hover:bg-yellow-300 transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-retro hover:-translate-y-1 active:translate-y-0 active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed"
+    >
+      <UserRound size={18} />
+      {loading ? "ENTERING..." : "CONTINUE AS GUEST"}
+    </button>
   );
 }
 
@@ -174,6 +203,9 @@ export default function LoginPage() {
           </svg>
           CONTINUE WITH GOOGLE
         </button>
+
+        {/* GUEST BUTTON */}
+        <GuestButton />
 
 
         {/* FOOTER NOTE */}

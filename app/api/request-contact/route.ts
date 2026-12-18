@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server";
 import prisma from "@/app/lib/prisma";
+import { Prisma } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/options"; // Ensure this path is correct
 
@@ -64,6 +65,10 @@ export async function POST(req: Request) {
     return NextResponse.json(newRequest, { status: 201 });
 
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return NextResponse.json({ error: "Request already sent" }, { status: 409 });
+    }
+
     console.error("Request API Error:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
